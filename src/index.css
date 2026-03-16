@@ -1,0 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap');
+
+/* Theme: applied on <html data-theme="light"> or data-theme="dark"> */
+[data-theme="dark"] {
+  --theme-bg: #0d0f14;
+  --theme-surface: #131620;
+  --theme-surface2: #191d2a;
+  --theme-border: #242938;
+  --theme-border2: #2e3448;
+  --theme-text: #dde2f0;
+  --theme-muted: #7a8499;
+  --theme-dim: #404859;
+}
+
+[data-theme="light"] {
+  --theme-bg: #f5f6f8;
+  --theme-surface: #ffffff;
+  --theme-surface2: #eef0f4;
+  --theme-border: #e0e3e9;
+  --theme-border2: #d0d4dc;
+  --theme-text: #1a1d26;
+  --theme-muted: #5c6370;
+  --theme-dim: #9095a2;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *, *::before, *::after {
+    @apply box-border m-0 p-0;
+  }
+  body {
+    @apply font-sans antialiased;
+  }
+  #root {
+    @apply min-h-screen;
+  }
+}
