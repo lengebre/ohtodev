@@ -1,33 +1,33 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 /* ─────────────────────────────────────────────────────────────────────────────
    DESIGN TOKENS  (identical to bash_explainer and grep_explorer)
 ───────────────────────────────────────────────────────────────────────────── */
 const T = {
-  bg:       "var(--theme-bg)",
-  surface:  "var(--theme-surface)",
+  bg: "var(--theme-bg)",
+  surface: "var(--theme-surface)",
   surface2: "var(--theme-surface2)",
-  border:   "var(--theme-border)",
-  border2:  "var(--theme-border2)",
-  text:     "var(--theme-text)",
-  muted:    "var(--theme-muted)",
-  dim:      "var(--theme-dim)",
-  sans:     "'DM Sans', sans-serif",
-  mono:     "'JetBrains Mono', monospace",
+  border: "var(--theme-border)",
+  border2: "var(--theme-border2)",
+  text: "var(--theme-text)",
+  muted: "var(--theme-muted)",
+  dim: "var(--theme-dim)",
+  sans: "'DM Sans', sans-serif",
+  mono: "'JetBrains Mono', monospace",
 };
 
 /* ─────────────────────────────────────────────────────────────────────────────
    SYNTAX HIGHLIGHTER  (same engine, git-aware keywords)
 ───────────────────────────────────────────────────────────────────────────── */
 const SYN = {
-  comment:  "#454e62",
-  string:   "#3ecb8a",
-  keyword:  "#7baaf7",
+  comment: "#454e62",
+  string: "#3ecb8a",
+  keyword: "#7baaf7",
   varcolor: "#56b6c2",
-  flag:     "#e5c07b",
-  num:      "#d19a66",
-  plain:    "#c8cfe8",
+  flag: "#e5c07b",
+  num: "#d19a66",
+  plain: "#c8cfe8",
 };
 
 const MASTER_RE = /(#[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\$\(\([^)]*\)\)|\$\([^)]*\)|\$\{[^}]*\}|\$[\w@#?*!-]+|(-[a-zA-Z0-9-]+(?=\s|$|\|))|\b(\d+)\b|\b(git|echo|cat|ls|cd|mkdir|touch|rm|if|then|else|fi|for|do|done|while|in|exit|local|set|export|true|false)\b/g;
@@ -43,12 +43,12 @@ function tokenizeLine(line) {
     if (m.index > last) result.push({ color: SYN.plain, text: str.slice(last, m.index) });
     const tok = m[0];
     let color = SYN.plain, italic = false;
-    if (m[1])                     { color = SYN.comment; italic = true; }
-    else if (m[2])                { color = SYN.string; }
+    if (m[1]) { color = SYN.comment; italic = true; }
+    else if (m[2]) { color = SYN.string; }
     else if (tok.startsWith("$")) { color = SYN.varcolor; }
-    else if (m[3])                { color = SYN.flag; }
-    else if (m[4] !== undefined)  { color = SYN.num; }
-    else if (m[5])                { color = SYN.keyword; }
+    else if (m[3]) { color = SYN.flag; }
+    else if (m[4] !== undefined) { color = SYN.num; }
+    else if (m[5]) { color = SYN.keyword; }
     result.push({ color, text: tok, italic });
     last = m.index + tok.length;
   }
@@ -99,14 +99,14 @@ function CodePanel({ code, filename, tag, tagColor }) {
 
 // Commit graph data
 const INITIAL_COMMITS = [
-  { id: "a1b2c3d", short: "a1b2c3d", msg: "Initial commit", author: "Mo",    date: "2026-03-10", branch: "main",    x: 0 },
-  { id: "e4f5g6h", short: "e4f5g6h", msg: "Add CI pipeline",  author: "Mo",    date: "2026-03-11", branch: "main",    x: 0 },
-  { id: "i7j8k9l", short: "i7j8k9l", msg: "Fix lint errors",  author: "Mo",    date: "2026-03-12", branch: "main",    x: 0 },
+  { id: "a1b2c3d", short: "a1b2c3d", msg: "Initial commit", author: "Mo", date: "2026-03-10", branch: "main", x: 0 },
+  { id: "e4f5g6h", short: "e4f5g6h", msg: "Add CI pipeline", author: "Mo", date: "2026-03-11", branch: "main", x: 0 },
+  { id: "i7j8k9l", short: "i7j8k9l", msg: "Fix lint errors", author: "Mo", date: "2026-03-12", branch: "main", x: 0 },
   { id: "m1n2o3p", short: "m1n2o3p", msg: "Add feature flag", author: "Alice", date: "2026-03-12", branch: "feature", x: 1 },
-  { id: "q4r5s6t", short: "q4r5s6t", msg: "Update README",    author: "Mo",    date: "2026-03-13", branch: "main",    x: 0 },
-  { id: "u7v8w9x", short: "u7v8w9x", msg: "Add unit tests",   author: "Alice", date: "2026-03-13", branch: "feature", x: 1 },
-  { id: "y1z2a3b", short: "y1z2a3b", msg: "Merge feature",    author: "Mo",    date: "2026-03-14", branch: "main",    x: 0 },
-  { id: "c4d5e6f", short: "c4d5e6f", msg: "Hotfix typo",      author: "Mo",    date: "2026-03-15", branch: "main",    x: 0 },
+  { id: "q4r5s6t", short: "q4r5s6t", msg: "Update README", author: "Mo", date: "2026-03-13", branch: "main", x: 0 },
+  { id: "u7v8w9x", short: "u7v8w9x", msg: "Add unit tests", author: "Alice", date: "2026-03-13", branch: "feature", x: 1 },
+  { id: "y1z2a3b", short: "y1z2a3b", msg: "Merge feature", author: "Mo", date: "2026-03-14", branch: "main", x: 0 },
+  { id: "c4d5e6f", short: "c4d5e6f", msg: "Hotfix typo", author: "Mo", date: "2026-03-15", branch: "main", x: 0 },
 ];
 
 const BRANCH_COLORS = { main: "#7896f5", feature: "#c792ea", hotfix: "#e06c75" };
@@ -179,15 +179,15 @@ function LiveDemo() {
         : `git log --oneline --graph --all`,
       output: selected
         ? [
-            `commit ${selected.id}`,
-            `Author: ${selected.author} <${selected.author.toLowerCase()}@team.dev>`,
-            `Date:   ${selected.date}`,
-            ``,
-            `    ${selected.msg}`,
-          ]
+          `commit ${selected.id}`,
+          `Author: ${selected.author} <${selected.author.toLowerCase()}@team.dev>`,
+          `Date:   ${selected.date}`,
+          ``,
+          `    ${selected.msg}`,
+        ]
         : INITIAL_COMMITS.slice().reverse().map(c =>
-            `${c.branch === "main" ? "*" : "|"} ${c.short} ${c.msg}`
-          ),
+          `${c.branch === "main" ? "*" : "|"} ${c.short} ${c.msg}`
+        ),
     },
     {
       id: "diff",
@@ -199,24 +199,24 @@ function LiveDemo() {
         : `git diff HEAD~1 HEAD`,
       output: selected
         ? [
-            `diff --git a/src/main.sh b/src/main.sh`,
-            `index e69de29..b6fc4c6 100644`,
-            `--- a/src/main.sh`,
-            `+++ b/src/main.sh`,
-            `@@ -0,0 +1,3 @@`,
-            `+# ${selected.msg}`,
-            `+set -euo pipefail`,
-            `+echo "done"`,
-          ]
+          `diff --git a/src/main.sh b/src/main.sh`,
+          `index e69de29..b6fc4c6 100644`,
+          `--- a/src/main.sh`,
+          `+++ b/src/main.sh`,
+          `@@ -0,0 +1,3 @@`,
+          `+# ${selected.msg}`,
+          `+set -euo pipefail`,
+          `+echo "done"`,
+        ]
         : [
-            `diff --git a/README.md b/README.md`,
-            `--- a/README.md`,
-            `+++ b/README.md`,
-            `@@ -1 +1,2 @@`,
-            `-# Project`,
-            `+# Project`,
-            `+Updated docs`,
-          ],
+          `diff --git a/README.md b/README.md`,
+          `--- a/README.md`,
+          `+++ b/README.md`,
+          `@@ -1 +1,2 @@`,
+          `-# Project`,
+          `+# Project`,
+          `+Updated docs`,
+        ],
     },
     {
       id: "reset",
@@ -340,13 +340,13 @@ function LiveDemo() {
             <div key={i} style={{
               fontFamily: T.mono, fontSize: 11, lineHeight: 1.85,
               color: line.startsWith("+") ? "#3ecb8a"
-                   : line.startsWith("-") ? "#e06c75"
-                   : line.startsWith("@@") ? "#c792ea"
-                   : line.startsWith("commit") ? "#7896f5"
-                   : line.startsWith("Author") || line.startsWith("Date") ? T.muted
-                   : line.startsWith("*") || line.startsWith("|") ? "#7896f5"
-                   : line === "" ? T.dim
-                   : "#7a9ec2",
+                : line.startsWith("-") ? "#e06c75"
+                  : line.startsWith("@@") ? "#c792ea"
+                    : line.startsWith("commit") ? "#7896f5"
+                      : line.startsWith("Author") || line.startsWith("Date") ? T.muted
+                        : line.startsWith("*") || line.startsWith("|") ? "#7896f5"
+                          : line === "" ? T.dim
+                            : "#7a9ec2",
             }}>{line || "\u00a0"}</div>
           ))}
         </div>
@@ -372,13 +372,13 @@ const SECTIONS = [
     filename: "terminal",
     role: "Start with git init to create a new repo (adds a .git folder) or git clone to copy a remote repo and set origin for you. git status shows what Git sees in your working tree.",
     attrs: [
-      { k: "git init",        v: "Create a new repo in the current directory — adds a .git folder" },
+      { k: "git init", v: "Create a new repo in the current directory — adds a .git folder" },
       { k: "git clone <url>", v: "Clone a remote repo locally; sets up 'origin' remote automatically" },
-      { k: ".git/",           v: "The hidden directory where all commits, refs, and config are stored" },
-      { k: "git status",      v: "The most useful daily command — shows staged, unstaged, and untracked files" },
+      { k: ".git/", v: "The hidden directory where all commits, refs, and config are stored" },
+      { k: "git status", v: "The most useful daily command — shows staged, unstaged, and untracked files" },
     ],
     linksLabel: "leads to",
-    links: ["staging", "branching", "remotes"],
+    links: ["staging", "branching", "remotes", "tags-config"],
     code: `# Start a new repo
 git init my-project
 cd my-project
@@ -405,11 +405,11 @@ git config --global user.email "mo@team.dev"`,
     filename: "terminal",
     role: "Three places for changes: your working files, the index (staging) for the next commit, and the repo’s saved commits. git add stages edits; git commit records whatever is staged.",
     attrs: [
-      { k: "git add <file>",  v: "Stage a specific file. git add . stages all changes in the current directory" },
-      { k: "git add -p",      v: "Interactive patch mode — stage individual hunks, not whole files" },
-      { k: "git commit -m",   v: "Commit with an inline message. Without -m, opens $EDITOR" },
+      { k: "git add <file>", v: "Stage a specific file. git add . stages all changes in the current directory" },
+      { k: "git add -p", v: "Interactive patch mode — stage individual hunks, not whole files" },
+      { k: "git commit -m", v: "Commit with an inline message. Without -m, opens $EDITOR" },
       { k: "git commit --amend", v: "Rewrite the last commit — message, author, or staged content" },
-      { k: "git restore",     v: "git restore <file> discards working tree changes; --staged unstages" },
+      { k: "git restore", v: "git restore <file> discards working tree changes; --staged unstages" },
     ],
     linksLabel: "feeds into",
     links: ["branching", "history", "remotes"],
@@ -444,11 +444,11 @@ git restore src/main.sh`,
     filename: "terminal",
     role: "A branch is a movable pointer to a commit—cheap to create. Typical flow: branch from main, commit, open a PR, merge. Use git switch (or checkout) to change which branch you are on.",
     attrs: [
-      { k: "git branch <name>",   v: "Create a branch at the current commit without switching to it" },
-      { k: "git switch -c <name>",v: "Create and switch to a new branch in one step (modern syntax)" },
-      { k: "git merge <branch>",  v: "Merge named branch into the current branch — creates a merge commit" },
+      { k: "git branch <name>", v: "Create a branch at the current commit without switching to it" },
+      { k: "git switch -c <name>", v: "Create and switch to a new branch in one step (modern syntax)" },
+      { k: "git merge <branch>", v: "Merge named branch into the current branch — creates a merge commit" },
       { k: "git rebase <branch>", v: "Replay your commits on top of another branch — linear history, no merge commits" },
-      { k: "git branch -d",       v: "Delete a branch that has been merged. -D forces deletion even if unmerged" },
+      { k: "git branch -d", v: "Delete a branch that has been merged. -D forces deletion even if unmerged" },
     ],
     linksLabel: "leads to",
     links: ["merge", "rebase", "remotes"],
@@ -484,12 +484,12 @@ git branch -m new-name`,
     filename: "terminal",
     role: "merge combines another branch into your current branch. When Git cannot fast-forward, it adds a merge commit with two parents so git log --graph still shows how branches joined. Use merge when you want that full branch story preserved.",
     attrs: [
-      { k: "fast-forward",       v: "If the target has no new commits, git just moves the pointer forward — no merge commit" },
-      { k: "--no-ff",            v: "Force a merge commit even on fast-forward — preserves branch in the graph" },
-      { k: "--squash",           v: "Collapse all branch commits into one staged change; you write the final commit message" },
-      { k: "merge conflict",     v: "When both branches touched the same lines, git marks them with <<<< ==== >>>> markers" },
-      { k: "git mergetool",      v: "Launch a visual diff tool to resolve conflicts file by file" },
-      { k: "MERGE_HEAD",         v: "File in .git/ that exists during an in-progress merge — used by git status" },
+      { k: "fast-forward", v: "If the target has no new commits, git just moves the pointer forward — no merge commit" },
+      { k: "--no-ff", v: "Force a merge commit even on fast-forward — preserves branch in the graph" },
+      { k: "--squash", v: "Collapse all branch commits into one staged change; you write the final commit message" },
+      { k: "merge conflict", v: "When both branches touched the same lines, git marks them with <<<< ==== >>>> markers" },
+      { k: "git mergetool", v: "Launch a visual diff tool to resolve conflicts file by file" },
+      { k: "MERGE_HEAD", v: "File in .git/ that exists during an in-progress merge — used by git status" },
     ],
     linksLabel: "works with",
     links: ["branching", "rebase", "history"],
@@ -522,10 +522,10 @@ git merge feature/log-rotation -m "Merge: add log rotation"`,
     filename: "terminal",
     role: "rebase reapplies your commits on top of another branch, giving new commit hashes and a straight line—no merge commit. Use it to update a feature branch from main or to tidy local commits before a PR. Do not rebase commits others have already based work on.",
     attrs: [
-      { k: "git rebase main",    v: "Replay current branch's commits on top of main's latest commit" },
+      { k: "git rebase main", v: "Replay current branch's commits on top of main's latest commit" },
       { k: "git rebase -i HEAD~N", v: "Interactive rebase — reorder, squash, edit, or drop the last N commits" },
       { k: "pick / squash / fixup", v: "Interactive actions: pick keeps, squash merges + edits message, fixup merges silently" },
-      { k: "reword",             v: "Keep the commit but stop to edit its message" },
+      { k: "reword", v: "Keep the commit but stop to edit its message" },
       { k: "git rebase --abort", v: "Cancel an in-progress rebase and return to the original state" },
       { k: "git push --force-with-lease", v: "Required after rebase on a pushed branch — safer than --force, checks for remote changes" },
     ],
@@ -563,14 +563,14 @@ git rebase --onto main feature/old feature/new`,
     filename: "terminal",
     role: "A remote is a nickname (usually origin) for the server copy of the repo. git fetch downloads new commits without changing your files; git pull fetches and then merges (or rebases with --rebase) into your branch.",
     attrs: [
-      { k: "git remote -v",       v: "List all remotes and their fetch/push URLs" },
-      { k: "git fetch",           v: "Download remote commits and refs. Does not touch your working tree" },
-      { k: "git pull",            v: "Fetch from remote and merge (or rebase with --rebase) into current branch" },
-      { k: "git push",            v: "Upload local commits to the remote branch" },
-      { k: "git push -u origin",  v: "Push and set the upstream tracking branch — needed on first push" },
+      { k: "git remote -v", v: "List all remotes and their fetch/push URLs" },
+      { k: "git fetch", v: "Download remote commits and refs. Does not touch your working tree" },
+      { k: "git pull", v: "Fetch from remote and merge (or rebase with --rebase) into current branch" },
+      { k: "git push", v: "Upload local commits to the remote branch" },
+      { k: "git push -u origin", v: "Push and set the upstream tracking branch — needed on first push" },
     ],
     linksLabel: "works with",
-    links: ["branching", "staging", "history"],
+    links: ["branching", "staging", "history", "tags-config"],
     code: `# See configured remotes
 git remote -v
 
@@ -597,17 +597,72 @@ git fetch --prune`,
     output: ["origin  git@github.com:org/repo.git (fetch)", "origin  git@github.com:org/repo.git (push)", "Branch 'feature/log-rotation' set up to track 'origin/feature/log-rotation'"],
   },
   {
+    id: "tags-config",
+    label: "tags & config",
+    color: "#ff9e64",
+    filename: "terminal",
+    role: "Tags mark important commits like releases. Git config stores identity, aliases, and defaults at global or repo scope. Use annotated tags for releases and set user.name/user.email before making commits.",
+    attrs: [
+      { k: "git tag <name>", v: "Create a lightweight tag at the current commit" },
+      { k: "git tag -a <name> -m", v: "Create an annotated tag with a message - preferred for releases" },
+      { k: "git push origin <tag>", v: "Push a single tag to the remote" },
+      { k: "git push origin --tags", v: "Push all local tags" },
+      { k: "git config --global user.name", v: "Set your global commit author name" },
+      { k: "git config --global user.email", v: "Set your global commit author email" },
+      { k: "git config --global alias.*", v: "Create shortcuts like st=status or lg=log --oneline --graph --all" },
+    ],
+    linksLabel: "works with",
+    links: ["history", "remotes", "scripting"],
+    code: `# Create tags
+git tag v1.4.2
+git tag -a v1.4.2 -m "Release v1.4.2"
+
+# List and inspect tags
+git tag
+git show v1.4.2
+
+# Push tags
+git push origin v1.4.2
+git push origin --tags
+
+# Delete a tag locally and remotely
+git tag -d v1.4.2
+git push origin :refs/tags/v1.4.2
+
+# Set global identity
+git config --global user.name "Mo"
+git config --global user.email "mo@team.dev"
+
+# Set useful aliases
+git config --global alias.st status
+git config --global alias.co checkout
+git config --global alias.br branch
+git config --global alias.lg "log --oneline --graph --all"
+
+# Verify config
+git config --global --get-regexp '^(user|alias)\\.'`,
+    output: [
+      "v1.4.2",
+      "tag v1.4.2",
+      "Release v1.4.2",
+      "user.name Mo",
+      "user.email mo@team.dev",
+      "alias.st status",
+      "alias.lg log --oneline --graph --all",
+    ],
+  },
+  {
     id: "history",
     label: "history & diff",
     color: "#56b6c2",
     filename: "terminal",
     role: "git log shows history; git diff shows line-level changes. Combine flags: --oneline --graph for a compact graph, -S to find commits that touched a string, --follow for a file’s history across renames.",
     attrs: [
-      { k: "git log --oneline",  v: "Compact one-line-per-commit view — essential for daily navigation" },
-      { k: "git log --graph",    v: "ASCII branch graph — combine with --all to see all branches" },
-      { k: "git diff HEAD~N",    v: "Diff working tree against N commits ago" },
-      { k: "git log -S <str>",   v: "Pickaxe — find commits that added or removed a specific string" },
-      { k: "git blame <file>",   v: "Annotate every line with the commit and author that last changed it" },
+      { k: "git log --oneline", v: "Compact one-line-per-commit view — essential for daily navigation" },
+      { k: "git log --graph", v: "ASCII branch graph — combine with --all to see all branches" },
+      { k: "git diff HEAD~N", v: "Diff working tree against N commits ago" },
+      { k: "git log -S <str>", v: "Pickaxe — find commits that added or removed a specific string" },
+      { k: "git blame <file>", v: "Annotate every line with the commit and author that last changed it" },
     ],
     linksLabel: "uses",
     links: ["staging", "branching", "undoing"],
@@ -643,11 +698,11 @@ git diff main..feature/log-rotation`,
     filename: "terminal",
     role: "Undo depends on state: uncommitted edits (restore), local commits (reset), or shared history (revert adds a new commit that undoes an old one). Avoid rewriting commits that teammates have already pulled.",
     attrs: [
-      { k: "git restore",       v: "Discard working tree changes (safe). --staged to unstage" },
-      { k: "git reset --soft",  v: "Move HEAD back, keep changes staged. Safe for local-only commits" },
-      { k: "git reset --hard",  v: "Move HEAD back, discard all changes. Destructive — data is gone" },
+      { k: "git restore", v: "Discard working tree changes (safe). --staged to unstage" },
+      { k: "git reset --soft", v: "Move HEAD back, keep changes staged. Safe for local-only commits" },
+      { k: "git reset --hard", v: "Move HEAD back, discard all changes. Destructive — data is gone" },
       { k: "git revert <hash>", v: "Create a new commit that undoes a previous one. Safe for shared history" },
-      { k: "git reflog",        v: "Your safety net — every HEAD movement is logged. Recovery tool of last resort" },
+      { k: "git reflog", v: "Your safety net — every HEAD movement is logged. Recovery tool of last resort" },
     ],
     linksLabel: "uses",
     links: ["staging", "history", "branching"],
@@ -681,10 +736,10 @@ git reset --hard HEAD@{2}`,
     filename: "deploy.sh",
     role: "In scripts, use git for branch checks, clean-tree gates, build IDs (rev-parse, describe), and changelog data. Exit codes and --porcelain output are stable enough for shell if tests.",
     attrs: [
-      { k: "git rev-parse HEAD",    v: "Print the full SHA of HEAD — use for tagging builds and deployment records" },
-      { k: "git status --porcelain",v: "Machine-readable status output — empty string means clean working tree" },
-      { k: "git describe",          v: "Human-readable version string from nearest tag: v1.2.0-3-ga1b2c3d" },
-      { k: "git log --format",      v: "Extract specific fields (hash, author, subject) for changelogs and reports" },
+      { k: "git rev-parse HEAD", v: "Print the full SHA of HEAD — use for tagging builds and deployment records" },
+      { k: "git status --porcelain", v: "Machine-readable status output — empty string means clean working tree" },
+      { k: "git describe", v: "Human-readable version string from nearest tag: v1.2.0-3-ga1b2c3d" },
+      { k: "git log --format", v: "Extract specific fields (hash, author, subject) for changelogs and reports" },
     ],
     linksLabel: "uses concepts from",
     links: ["history", "remotes", "branching"],
@@ -722,12 +777,12 @@ echo "[OK] Deploying \$VERSION from \$COMMIT on \$BRANCH"`,
     filename: "terminal",
     role: "A submodule nests another repo at a specific commit. The parent stores a path and SHA, not a copy of every file—good for pinning shared libs or infra repos and updating them deliberately.",
     attrs: [
-      { k: ".gitmodules",            v: "Config file tracking each submodule's path and remote URL — committed into the parent repo" },
-      { k: "detached HEAD",          v: "Submodules always check out a specific commit, not a branch — they sit in detached HEAD state" },
-      { k: "git add <path>",         v: "Staging a submodule path records the commit SHA pointer, not the submodule's file contents" },
-      { k: "--recurse-submodules",   v: "Flag available on clone, pull, fetch, and checkout to cascade operations into submodules" },
-      { k: "git submodule update",   v: "Check out the commit the parent repo currently points to — the most common daily operation" },
-      { k: "git submodule foreach",  v: "Run an arbitrary shell command inside every submodule — useful for batch operations in CI" },
+      { k: ".gitmodules", v: "Config file tracking each submodule's path and remote URL — committed into the parent repo" },
+      { k: "detached HEAD", v: "Submodules always check out a specific commit, not a branch — they sit in detached HEAD state" },
+      { k: "git add <path>", v: "Staging a submodule path records the commit SHA pointer, not the submodule's file contents" },
+      { k: "--recurse-submodules", v: "Flag available on clone, pull, fetch, and checkout to cascade operations into submodules" },
+      { k: "git submodule update", v: "Check out the commit the parent repo currently points to — the most common daily operation" },
+      { k: "git submodule foreach", v: "Run an arbitrary shell command inside every submodule — useful for batch operations in CI" },
     ],
     linksLabel: "works with",
     links: ["remotes", "scripting", "history"],
@@ -776,7 +831,7 @@ rm -rf .git/modules/libs/shared`,
   },
 ];
 
-const FLOW_ORDER = ["basics", "staging", "branching", "merge", "rebase", "remotes", "history", "undoing", "submodules", "scripting"];
+const FLOW_ORDER = ["basics", "staging", "branching", "merge", "rebase", "remotes", "tags-config", "history", "undoing", "submodules", "scripting"];
 
 /* ─────────────────────────────────────────────────────────────────────────────
    ROOT COMPONENT
@@ -907,12 +962,16 @@ export default function GitExplorer() {
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 8 }}>
                   {[
-                    { label: "Morning sync",        cmd: "git pull --rebase origin main",           note: "Start of day — update without merge commits" },
-                    { label: "Start a feature",      cmd: "git switch -c feature/my-thing",          note: "Branch off main immediately" },
-                    { label: "Interactive stage",    cmd: "git add -p",                              note: "Review every hunk before committing" },
-                    { label: "Safe undo last commit",cmd: "git reset --soft HEAD~1",                 note: "Un-commit but keep changes staged" },
-                    { label: "Find a regression",   cmd: "git log -S 'the_bug_string' --oneline",   note: "Pickaxe search through history" },
-                    { label: "Deploy gate",          cmd: "git status --porcelain | grep -q '^$'",  note: "Check clean working tree in scripts" },
+                    { label: "Morning sync", cmd: "git pull --rebase origin main", note: "Start of day — update without merge commits" },
+                    { label: "Start a feature", cmd: "git switch -c feature/my-thing", note: "Branch off main immediately" },
+                    { label: "Interactive stage", cmd: "git add -p", note: "Review every hunk before committing" },
+                    { label: "Tag a release", cmd: 'git tag -a v1.4.2 -m "Release v1.4.2"', note: "Annotated tags are best for releases" },
+                    { label: "Set git identity", cmd: 'git config --global user.name "Mo"', note: "Set the commit author name" },
+                    { label: "Set git email", cmd: 'git config --global user.email "mo@team.dev"', note: "Set the commit author email" },
+                    { label: "Add a log alias", cmd: 'git config --global alias.lg "log --oneline --graph --all"', note: "Create a reusable history shortcut" },
+                    { label: "Safe undo last commit", cmd: "git reset --soft HEAD~1", note: "Un-commit but keep changes staged" },
+                    { label: "Find a regression", cmd: "git log -S 'the_bug_string' --oneline", note: "Pickaxe search through history" },
+                    { label: "Deploy gate", cmd: "git status --porcelain | grep -q '^$'", note: "Check clean working tree in scripts" },
                   ].map(item => (
                     <div
                       key={item.label}
@@ -1009,12 +1068,12 @@ export default function GitExplorer() {
                             <div key={i} style={{
                               fontFamily: T.mono, fontSize: 11, lineHeight: 1.8,
                               color: line.startsWith("[OK]") ? "#28c840"
-                                   : line.startsWith("[ERR]") ? "#e06c75"
-                                   : line.startsWith("+") ? "#3ecb8a"
-                                   : line.startsWith("-") ? "#e06c75"
-                                   : line.startsWith("*") || line.startsWith("|") ? "#7896f5"
-                                   : line.startsWith("$") ? T.dim
-                                   : "#7a9ec2",
+                                : line.startsWith("[ERR]") ? "#e06c75"
+                                  : line.startsWith("+") ? "#3ecb8a"
+                                    : line.startsWith("-") ? "#e06c75"
+                                      : line.startsWith("*") || line.startsWith("|") ? "#7896f5"
+                                        : line.startsWith("$") ? T.dim
+                                          : "#7a9ec2",
                             }}>{line}</div>
                           ))}
                         </div>
@@ -1052,7 +1111,7 @@ export default function GitExplorer() {
                         const s = SECTIONS.find(x => x.id === fid);
                         const isActive = fid === activeId;
                         const isLinked = active.links.includes(fid);
-                        const isDim    = !isActive && !isLinked;
+                        const isDim = !isActive && !isLinked;
                         return (
                           <span key={fid} style={{ display: "inline-flex", alignItems: "center" }}>
                             <button
@@ -1080,7 +1139,7 @@ export default function GitExplorer() {
                   How it all fits together
                 </div>
                 <h2 style={{ fontSize: "1.3rem", fontWeight: 500, marginBottom: "0.75rem", letterSpacing: "-0.01em" }}>
-                  Seven concepts, one workflow
+                  Eleven concepts, one workflow
                 </h2>
                 <p style={{ color: T.muted, fontSize: "0.92rem", fontWeight: 300, maxWidth: "72ch", lineHeight: 1.75 }}>
                   Git's model is built around three areas — the working tree, the staging index, and committed history — and the commands that move changes between them. Once that model clicks, every other command becomes predictable: you always know where your changes are.
@@ -1118,11 +1177,11 @@ export default function GitExplorer() {
                   </div>
                   <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                     {[
-                      { icon: "|",  color: "#3ecb8a", label: "grep explorer →",  sub: "Filter git log output with grep in pipes", to: "/grep" },
-                      { icon: "#!", color: "#7896f5", label: "bash concepts →",   sub: "Scripting patterns used in git hooks and CI", to: "/bash" },
-                      { icon: "ci", color: "#e8663d", label: ".gitlab-ci.yml →",  sub: "git variables power CI workflow and job rules", to: "/gitlab-ci" },
-                      { icon: "sa", color: "#c792ea", label: "sed & awk →",       sub: "sed -i for token replacement in git hooks", to: "/sed-awk" },
-                      { icon: ".*", color: "#f0ab48", label: "regex explorer →",  sub: "git log --grep and pathspec pattern matching", to: "/regex" },
+                      { icon: "|", color: "#3ecb8a", label: "grep explorer →", sub: "Filter git log output with grep in pipes", to: "/grep" },
+                      { icon: "#!", color: "#7896f5", label: "bash concepts →", sub: "Scripting patterns used in git hooks and CI", to: "/bash" },
+                      { icon: "ci", color: "#e8663d", label: ".gitlab-ci.yml →", sub: "git variables power CI workflow and job rules", to: "/gitlab-ci" },
+                      { icon: "sa", color: "#c792ea", label: "sed & awk →", sub: "sed -i for token replacement in git hooks", to: "/sed-awk" },
+                      { icon: ".*", color: "#f0ab48", label: "regex explorer →", sub: "git log --grep and pathspec pattern matching", to: "/regex" },
                     ].map(item => (
                       <Link key={item.label} to={item.to}
                         style={{ display: "inline-flex", alignItems: "center", gap: 12, background: T.surface, border: `0.5px solid ${T.border}`, borderRadius: 10, padding: "12px 16px", cursor: "pointer", transition: "border-color .15s", textDecoration: "none", color: "inherit" }}

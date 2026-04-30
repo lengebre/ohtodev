@@ -153,7 +153,7 @@ const SECTIONS = [
       { k: '"$VAR"', v: "Always double-quote to prevent word-splitting on spaces and filename globbing" },
     ],
     linksLabel: "feeds into",
-    links: ["conditionals", "loops", "functions", "pipes"],
+    links: ["input-subst", "conditionals", "loops", "functions", "pipes"],
     code: `#!/bin/bash
 
 NAME="Mo"
@@ -166,6 +166,38 @@ echo "Today is $TODAY"
 echo "Count: $COUNT"
 echo "Archive: $ARCHIVE"`,
     output: ["Hello, Mo", "Today is 2026-03-15", "Count: 5", "Archive: backup_2026-03-15.tar.gz"],
+  },
+  {
+    id: "input-subst",
+    label: "read & substitution",
+    color: "#e8663d",
+    filename: "script.sh",
+    role: "read pulls data from stdin into shell variables. Command substitution $(...) runs a command and captures its stdout as text. Process substitution <(...) or >(...) exposes a command as a temporary file-like stream so other commands can read from it without an intermediate file.",
+    attrs: [
+      { k: "read -r var", v: "Read one line into var. -r preserves backslashes instead of treating them as escapes" },
+      { k: "read -p \"...\"", v: "Prompt inline before reading from the terminal" },
+      { k: "$(command)", v: "Command substitution - capture stdout and strip trailing newlines" },
+      { k: "<(command)", v: "Process substitution input - pass command output to tools that expect filenames" },
+    ],
+    linksLabel: "connects",
+    links: ["variables", "functions", "pipes", "conditionals"],
+    code: `#!/bin/bash
+
+read -r -p "Environment: " env_name
+today=$(date +%F)
+
+echo "Deploying $env_name on $today"
+
+# Feed command output to read without a temp file
+read -r user shell < <(printf '%s %s\n' "$USER" "$SHELL")
+echo "User: $user"
+echo "Shell: $shell"
+
+# Compare two command outputs as if they were files
+diff <(printf '%s\n' api worker web | sort) <(printf '%s\n' web api worker | sort)
+summary=$(wc -l < deploy.log)
+echo "deploy.log has $summary lines"`,
+    output: ["Environment: production", "Deploying production on 2026-03-15", "User: mo", "Shell: /bin/bash", "deploy.log has 42 lines"],
   },
   {
     id: "conditionals",
@@ -333,7 +365,7 @@ echo "Last exit code: $?"`,
   },
 ];
 
-const FLOW_ORDER = ["shebang", "variables", "conditionals", "loops", "functions", "pipes", "exitcodes"];
+const FLOW_ORDER = ["shebang", "variables", "input-subst", "conditionals", "loops", "functions", "pipes", "exitcodes"];
 
 /* ─────────────────────────────────────────────────────────────────────────────
    ROOT COMPONENT
@@ -572,10 +604,10 @@ export default function BashExplorer() {
               How they fit together
             </div>
             <h2 style={{ fontSize: "1.3rem", fontWeight: 500, marginBottom: "0.75rem", letterSpacing: "-0.01em" }}>
-              Seven building blocks, one script
+              Eight building blocks, one script
             </h2>
             <p style={{ color: T.muted, fontSize: "0.92rem", fontWeight: 300, maxWidth: "72ch", lineHeight: 1.75 }}>
-              Every bash script is just these seven concepts wired together. The shebang loads the interpreter, variables are assigned, functions defined, then the main logic runs using conditionals, loops, pipes, and exit codes.
+              Every bash script is just these eight concepts wired together. The shebang loads the interpreter, variables and input are captured, substitutions pull command output into the script, functions are defined, then the main logic runs using conditionals, loops, pipes, and exit codes.
             </p>
             <p style={{ color: T.muted, fontSize: "0.92rem", fontWeight: 300, maxWidth: "72ch", lineHeight: 1.75, marginTop: "0.6rem" }}>
               In CI/CD pipelines the most important line is{" "}
